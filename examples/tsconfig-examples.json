@@ -1,0 +1,211 @@
+{
+  "description": "Example TypeScript configuration files for different scenarios",
+
+  "examples": [
+    {
+      "name": "Next.js with Strict Type Checking",
+      "file": "tsconfig.json",
+      "content": {
+        "compilerOptions": {
+          "target": "ES2022",
+          "lib": ["dom", "dom.iterable", "esnext"],
+          "allowJs": true,
+          "skipLibCheck": true,
+          "strict": true,
+          "noEmit": true,
+          "esModuleInterop": true,
+          "module": "esnext",
+          "moduleResolution": "bundler",
+          "resolveJsonModule": true,
+          "isolatedModules": true,
+          "jsx": "preserve",
+          "incremental": true,
+          "plugins": [
+            {
+              "name": "next"
+            }
+          ],
+          "paths": {
+            "@/*": ["./*"]
+          }
+        },
+        "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+        "exclude": [
+          "node_modules",
+          "**/*.test.ts",
+          "**/*.test.tsx",
+          "**/*.spec.ts",
+          "**/*.spec.tsx",
+          "**/__tests__/**",
+          "deno.json",
+          "deno.lock"
+        ]
+      },
+      "notes": "Excludes test files from type checking to prevent build errors"
+    },
+
+    {
+      "name": "Monorepo with Multiple Packages",
+      "file": "tsconfig.base.json",
+      "content": {
+        "compilerOptions": {
+          "target": "ES2022",
+          "lib": ["esnext"],
+          "module": "esnext",
+          "moduleResolution": "bundler",
+          "strict": true,
+          "esModuleInterop": true,
+          "skipLibCheck": true,
+          "forceConsistentCasingInFileNames": true,
+          "declaration": true,
+          "declarationMap": true,
+          "sourceMap": true,
+          "composite": true,
+          "incremental": true,
+          "paths": {
+            "@repo/db": ["./packages/db/src"],
+            "@repo/ui": ["./packages/ui/src"],
+            "@repo/utils": ["./packages/utils/src"]
+          }
+        }
+      },
+      "notes": "Base config extended by individual packages. Uses composite: true for project references."
+    },
+
+    {
+      "name": "Package tsconfig.json (extends base)",
+      "file": "packages/web/tsconfig.json",
+      "content": {
+        "extends": "../../tsconfig.base.json",
+        "compilerOptions": {
+          "lib": ["dom", "dom.iterable", "esnext"],
+          "jsx": "preserve",
+          "plugins": [{"name": "next"}],
+          "paths": {
+            "@/*": ["./src/*"]
+          }
+        },
+        "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+        "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx"]
+      },
+      "notes": "Extends base config, adds Next.js specific settings"
+    },
+
+    {
+      "name": "With Prisma",
+      "file": "tsconfig.json",
+      "content": {
+        "compilerOptions": {
+          "target": "ES2022",
+          "lib": ["esnext"],
+          "module": "commonjs",
+          "strict": true,
+          "esModuleInterop": true,
+          "skipLibCheck": true,
+          "forceConsistentCasingInFileNames": true,
+          "outDir": "./dist",
+          "rootDir": "./src"
+        },
+        "include": ["src/**/*"],
+        "exclude": ["node_modules", "dist"]
+      },
+      "notes": "For Prisma backend projects. Uses commonjs module system."
+    },
+
+    {
+      "name": "Separate Test Configuration",
+      "file": "tsconfig.test.json",
+      "content": {
+        "extends": "./tsconfig.json",
+        "compilerOptions": {
+          "types": ["jest", "@testing-library/jest-dom"],
+          "jsx": "react-jsx"
+        },
+        "include": [
+          "**/*.test.ts",
+          "**/*.test.tsx",
+          "**/*.spec.ts",
+          "**/*.spec.tsx",
+          "**/__tests__/**"
+        ]
+      },
+      "notes": "Separate config for tests. Include test files here, exclude from main tsconfig."
+    },
+
+    {
+      "name": "Using pageExtensions (Next.js)",
+      "file": "next.config.js",
+      "content": "module.exports = {\n  pageExtensions: ['page.tsx', 'page.ts', 'api.ts'],\n  // Other Next.js config...\n}",
+      "notes": "With this approach, rename app/page.tsx → app/page.page.tsx. Test files won't be picked up as routes."
+    }
+  ],
+
+  "commonPatterns": {
+    "excludeTests": {
+      "description": "Exclude test files from build",
+      "exclude": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/__tests__/**"
+      ]
+    },
+
+    "strictMode": {
+      "description": "Enable all strict type checking options",
+      "compilerOptions": {
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true
+      }
+    },
+
+    "pathAliases": {
+      "description": "Common path alias patterns",
+      "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+          "@/*": ["./*"],
+          "@/components/*": ["./components/*"],
+          "@/lib/*": ["./lib/*"],
+          "@/types/*": ["./types/*"],
+          "@/utils/*": ["./utils/*"]
+        }
+      }
+    }
+  },
+
+  "troubleshooting": {
+    "testFilesInBuild": {
+      "problem": "Test files causing build errors",
+      "solutions": [
+        "Add test files to exclude array in tsconfig.json",
+        "Create separate tsconfig.test.json for tests",
+        "Use Next.js pageExtensions to filter files"
+      ]
+    },
+
+    "moduleResolution": {
+      "problem": "Cannot find module errors",
+      "solutions": [
+        "Use 'moduleResolution': 'bundler' for modern bundlers",
+        "Use 'moduleResolution': 'node' for Node.js projects",
+        "Check that path aliases are configured correctly"
+      ]
+    },
+
+    "generatedTypes": {
+      "problem": "Generated types not recognized",
+      "solutions": [
+        "Include generated files in tsconfig include array",
+        "Run npx tsc --noEmit to verify",
+        "Restart TypeScript server in IDE"
+      ]
+    }
+  }
+}
